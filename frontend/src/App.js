@@ -722,6 +722,371 @@ const AssessmentForm = () => {
   );
 };
 
+// AI Analysis Page
+const AnalysisPage = () => {
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [analyzing, setAnalyzing] = useState(true);
+  const [results, setResults] = useState(null);
+  const [patient, setPatient] = useState(state?.patient);
+
+  useEffect(() => {
+    if (!patient) {
+      navigate('/app');
+      return;
+    }
+    analyzePrakriti();
+  }, []);
+
+  const analyzePrakriti = async () => {
+    try {
+      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate processing
+      
+      const response = await axios.post(`${API}/analyze-prakriti`, {
+        ...state.formData,
+        patient_id: patient.id
+      }, { withCredentials: true });
+      
+      setResults(response.data);
+      setAnalyzing(false);
+    } catch (error) {
+      console.error('Analysis error:', error);
+      alert('Error analyzing prakriti');
+      setAnalyzing(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const generateDietPlan = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.post(`${API}/generate-diet-plan`, {
+        patient_id: patient.id
+      }, { withCredentials: true });
+      
+      navigate(`/app/diet-plan/${response.data.diet_plan_id}`);
+    } catch (error) {
+      console.error('Diet plan generation error:', error);
+      alert('Error generating diet plan');
+      setLoading(false);
+    }
+  };
+
+  if (analyzing) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-teal-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-green-600 rounded-full mb-6 animate-pulse">
+            <Sparkles className="w-10 h-10 text-white" />
+          </div>
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">Analyzing Your Constitution...</h2>
+          <p className="text-gray-600">AI is processing your Prakriti assessment</p>
+          <Loader2 className="w-8 h-8 animate-spin text-green-600 mx-auto mt-6" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!results) return null;
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="container mx-auto px-4 max-w-5xl">
+        <div className="bg-white rounded-xl shadow-lg p-8 mb-6">
+          <div className="text-center mb-8">
+            <CheckCircle className="w-16 h-16 text-green-600 mx-auto mb-4" />
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">Prakriti Analysis Complete</h1>
+            <p className="text-gray-600">Here's your personalized Ayurvedic constitution analysis</p>
+          </div>
+
+          {/* Dosha Scores */}
+          <div className="grid md:grid-cols-3 gap-6 mb-8">
+            <div className="bg-purple-50 p-6 rounded-xl border-2 border-purple-200">
+              <h3 className="text-lg font-bold text-purple-900 mb-2">Vata</h3>
+              <div className="text-4xl font-bold text-purple-600 mb-2">{results.vata_score}%</div>
+              <div className="w-full bg-purple-200 h-2 rounded-full overflow-hidden">
+                <div className="bg-purple-600 h-full" style={{width: `${results.vata_score}%`}} />
+              </div>
+            </div>
+            
+            <div className="bg-red-50 p-6 rounded-xl border-2 border-red-200">
+              <h3 className="text-lg font-bold text-red-900 mb-2">Pitta</h3>
+              <div className="text-4xl font-bold text-red-600 mb-2">{results.pitta_score}%</div>
+              <div className="w-full bg-red-200 h-2 rounded-full overflow-hidden">
+                <div className="bg-red-600 h-full" style={{width: `${results.pitta_score}%`}} />
+              </div>
+            </div>
+            
+            <div className="bg-green-50 p-6 rounded-xl border-2 border-green-200">
+              <h3 className="text-lg font-bold text-green-900 mb-2">Kapha</h3>
+              <div className="text-4xl font-bold text-green-600 mb-2">{results.kapha_score}%</div>
+              <div className="w-full bg-green-200 h-2 rounded-full overflow-hidden">
+                <div className="bg-green-600 h-full" style={{width: `${results.kapha_score}%`}} />
+              </div>
+            </div>
+          </div>
+
+          {/* Constitution Type */}
+          <div className="bg-gradient-to-r from-green-500 to-teal-500 text-white p-6 rounded-xl mb-6">
+            <h2 className="text-2xl font-bold mb-2">Your Constitution Type</h2>
+            <p className="text-3xl font-bold">{results.constitution_type}</p>
+            <p className="text-green-100 mt-2">Dominant Dosha: {results.dominant_dosha}</p>
+          </div>
+
+          {/* Characteristics */}
+          {results.characteristics && results.characteristics.length > 0 && (
+            <div className="mb-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Your Characteristics</h3>
+              <div className="grid md:grid-cols-2 gap-3">
+                {results.characteristics.map((char, idx) => (
+                  <div key={idx} className="flex items-start space-x-2 p-3 bg-blue-50 rounded-lg">
+                    <CheckCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">{char}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Recommendations */}
+          {results.recommendations && results.recommendations.length > 0 && (
+            <div className="mb-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-3">General Recommendations</h3>
+              <div className="space-y-2">
+                {results.recommendations.map((rec, idx) => (
+                  <div key={idx} className="flex items-start space-x-2 p-3 bg-green-50 rounded-lg">
+                    <Sparkles className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">{rec}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex space-x-4">
+            <button
+              onClick={generateDietPlan}
+              disabled={loading}
+              className="flex-1 bg-green-600 text-white py-4 rounded-lg font-bold text-lg hover:bg-green-700 transition disabled:opacity-50 flex items-center justify-center space-x-2"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-6 h-6 animate-spin" />
+                  <span>Generating...</span>
+                </>
+              ) : (
+                <>
+                  <FileText className="w-6 h-6" />
+                  <span>Generate Personalized Diet Plan</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Diet Plan Display Page
+const DietPlanPage = () => {
+  const { plan_id } = useLocation().pathname.split('/').pop();
+  const [loading, setLoading] = useState(true);
+  const [plan, setPlan] = useState(null);
+  const [patient, setPatient] = useState(null);
+  const [downloading, setDownloading] = useState(false);
+
+  useEffect(() => {
+    loadPlan();
+  }, []);
+
+  const loadPlan = async () => {
+    try {
+      const planId = window.location.pathname.split('/').pop();
+      const planResponse = await axios.get(`${API}/diet-plans/${planId}`, { 
+        withCredentials: true 
+      });
+      setPlan(planResponse.data);
+      
+      const patientResponse = await axios.get(`${API}/patients/${planResponse.data.patient_id}`, {
+        withCredentials: true
+      });
+      setPatient(patientResponse.data);
+    } catch (error) {
+      console.error('Error loading plan:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const downloadPDF = async () => {
+    setDownloading(true);
+    try {
+      const response = await axios.get(`${API}/diet-plans/${plan.id}/pdf`, {
+        withCredentials: true,
+        responseType: 'blob'
+      });
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `diet_plan_${patient.name.replace(' ', '_')}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error('PDF download error:', error);
+      alert('Error downloading PDF');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-green-600" />
+      </div>
+    );
+  }
+
+  if (!plan || !patient) return null;
+
+  const planData = plan.plan_data;
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="container mx-auto px-4 max-w-6xl">
+        {/* Header */}
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                7-Day Personalized Diet Plan
+              </h1>
+              <p className="text-gray-600">For {patient.name} • {patient.prakriti_results?.constitution_type}</p>
+            </div>
+            <button
+              onClick={downloadPDF}
+              disabled={downloading}
+              className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition disabled:opacity-50 flex items-center space-x-2"
+            >
+              {downloading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <span>Downloading...</span>
+                </>
+              ) : (
+                <>
+                  <FileText className="w-5 h-5" />
+                  <span>Download PDF</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Plan Summary */}
+        {planData.plan_summary && (
+          <div className="bg-gradient-to-r from-green-500 to-teal-500 text-white p-6 rounded-xl mb-6">
+            <h2 className="text-xl font-bold mb-2">Plan Overview</h2>
+            <p className="text-green-50">{planData.plan_summary}</p>
+          </div>
+        )}
+
+        {/* Daily Guidelines */}
+        {planData.daily_guidelines && planData.daily_guidelines.length > 0 && (
+          <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Daily Guidelines</h2>
+            <div className="grid md:grid-cols-2 gap-3">
+              {planData.daily_guidelines.map((guideline, idx) => (
+                <div key={idx} className="flex items-start space-x-2 p-3 bg-blue-50 rounded-lg">
+                  <CheckCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                  <span className="text-gray-700">{guideline}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Daily Meal Plans */}
+        {planData.days && planData.days.map(day => (
+          <div key={day.day} className="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+              Day {day.day}: {day.day_name}
+            </h2>
+            
+            <div className="space-y-6">
+              {day.meals && day.meals.map((meal, mealIdx) => (
+                <div key={mealIdx} className="border-l-4 border-green-500 pl-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-lg font-bold text-gray-900">{meal.meal_type}</h3>
+                    <span className="text-sm text-gray-600 font-medium">{meal.time}</span>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    {meal.items && meal.items.map((item, itemIdx) => (
+                      <div key={itemIdx} className="bg-gray-50 p-4 rounded-lg">
+                        <div className="flex items-start justify-between mb-2">
+                          <h4 className="font-semibold text-gray-900">{item.name}</h4>
+                          <span className="text-sm text-green-600 font-medium">{item.quantity}</span>
+                        </div>
+                        {item.preparation && (
+                          <p className="text-sm text-gray-600 mb-2">
+                            <span className="font-medium">Preparation:</span> {item.preparation}
+                          </p>
+                        )}
+                        {item.benefits && (
+                          <p className="text-sm text-blue-600">
+                            <span className="font-medium">Benefits:</span> {item.benefits}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        {/* Shopping List */}
+        {planData.shopping_list && planData.shopping_list.length > 0 && (
+          <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Shopping List</h2>
+            <div className="grid md:grid-cols-3 gap-3">
+              {planData.shopping_list.map((item, idx) => (
+                <div key={idx} className="flex items-center space-x-2 p-2 bg-green-50 rounded">
+                  <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
+                  <span className="text-sm text-gray-700">{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* General Tips */}
+        {planData.general_tips && planData.general_tips.length > 0 && (
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">General Tips</h2>
+            <div className="space-y-2">
+              {planData.general_tips.map((tip, idx) => (
+                <div key={idx} className="flex items-start space-x-2 p-3 bg-yellow-50 rounded-lg">
+                  <Sparkles className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" />
+                  <span className="text-gray-700">{tip}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export default function App() {
   return (
     <div className="App">
@@ -731,11 +1096,11 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/app" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/app/assessment" element={<ProtectedRoute><AssessmentForm /></ProtectedRoute>} />
+            <Route path="/app/analysis/:patient_id" element={<ProtectedRoute><AnalysisPage /></ProtectedRoute>} />
+            <Route path="/app/diet-plan/:plan_id" element={<ProtectedRoute><DietPlanPage /></ProtectedRoute>} />
           </Routes>
         </AuthProvider>
       </BrowserRouter>
     </div>
   );
 }
-
-export default App;
