@@ -1,0 +1,160 @@
+{
+  "Authentication": {
+    "success": true,
+    "details": "User authenticated successfully",
+    "response_data": {
+      "id": "test-user-1759656262690",
+      "email": "test.user.1759656262690@example.com",
+      "name": "Test User",
+      "picture": "https://via.placeholder.com/150",
+      "created_at": "2025-10-05T09:24:22.690000"
+    },
+    "timestamp": "2025-10-05T09:25:27.316093"
+  },
+  "Create Patient": {
+    "success": true,
+    "details": "Patient created with ID: b20034ab-f34d-401f-b89e-de25c5596908",
+    "response_data": {
+      "id": "b20034ab-f34d-401f-b89e-de25c5596908",
+      "user_id": "test-user-1759656262690",
+      "name": "Arjun Sharma",
+      "age": 32,
+      "gender": "Male",
+      "height": 175.0,
+      "weight": 70.0,
+      "health_conditions": [
+        "Mild hypertension",
+        "Occasional acidity"
+      ],
+      "dietary_preferences": [
+        "Vegetarian",
+        "Low salt"
+      ],
+      "allergies": [
+        "Nuts"
+      ],
+      "lifestyle": {
+        "sleep_hours": 7,
+        "exercise_frequency": "3 times a week",
+        "stress_level": "Medium",
+        "work_type": "Desk job"
+      },
+      "prakriti_assessment": {
+        "body_frame": "Medium",
+        "skin_type": "Normal",
+        "hair_type": "Thick",
+        "appetite": "Regular",
+        "digestion": "Good",
+        "sleep_pattern": "Sound",
+        "energy_level": "Steady"
+      },
+      "prakriti_results": null,
+      "created_at": "2025-10-05T09:25:28.353824Z"
+    },
+    "timestamp": "2025-10-05T09:25:28.382471"
+  },
+  "Get Patients": {
+    "success": true,
+    "details": "Retrieved 1 patients",
+    "response_data": 1,
+    "timestamp": "2025-10-05T09:25:28.431605"
+  },
+  "Get Patient by ID": {
+    "success": true,
+    "details": "Retrieved patient: Arjun Sharma",
+    "response_data": "Arjun Sharma",
+    "timestamp": "2025-10-05T09:25:28.513349"
+  },
+  "Prakriti Analysis": {
+    "success": true,
+    "details": "AI analysis complete - Dominant: Pitta, Constitution: Pitta-Kapha",
+    "response_data": {
+      "vata_score": 40,
+      "pitta_score": 75,
+      "kapha_score": 50,
+      "dominant_dosha": "Pitta",
+      "secondary_dosha": "Kapha",
+      "constitution_type": "Pitta-Kapha",
+      "characteristics": [
+        "Medium build, well-proportioned",
+        "Normal to slightly oily, warm skin",
+        "Thick, slightly wavy hair with premature graying",
+        "Strong and regular appetite",
+        "Good but sensitive digestion, especially to spicy foods",
+        "Sound but light sleep",
+        "Steady energy levels, with a morning peak",
+        "Focused, organized, but can be impatient",
+        "Enjoys competitive sports",
+        "Prefers cool weather, dislikes heat",
+        "Prone to acidity and hypertension"
+      ],
+      "recommendations": [
+        "Favor cooling, sweet, and slightly dry foods to balance Pitta. Examples include cucumber, coconut water, and ghee in moderation.",
+        "Moderate intake of pungent, salty, and sour foods to minimize Pitta aggravation. Reduce spicy foods significantly.",
+        "Incorporate bitter and astringent tastes in meals, such as leafy greens and beans, to help balance Pitta.",
+        "Ensure regular meal times to manage strong appetite and prevent acidity. Avoid skipping meals.",
+        "Practice mindful eating to improve digestion and reduce sensitivity to food.",
+        "Engage in calming exercises like yoga or tai chi to manage stress and hypertension.",
+        "Avoid strenuous activities during the hottest part of the day to prevent overheating.",
+        "Stay hydrated with cool or room temperature water throughout the day.",
+        "Incorporate practices that promote emotional balance, such as meditation or spending time in nature, to address potential impatience.",
+        "Limit salt intake to help manage hypertension.",
+        "Consider incorporating Ayurvedic herbs like Amalaki and Brahmi after consulting with an Ayurvedic practitioner to support overall health and manage hypertension and acidity."
+      ]
+    },
+    "timestamp": "2025-10-05T09:25:33.031823"
+  },
+  "Diet Plan Generation": {
+    "success": true,
+    "details": "7-day diet plan generated with 7 days, Plan ID: ba91b6ac-99ba-4e30-986c-88eee0824dea",
+    "response_data": {
+      "days_count": 7,
+      "plan_id": "ba91b6ac-99ba-4e30-986c-88eee0824dea"
+    },
+    "timestamp": "2025-10-05T09:26:06.387283"
+  },
+  "PDF Generation": {
+    "success": true,
+    "details": "PDF generated successfully, size: 13844 bytes",
+    "response_data": {
+      "size": 13844
+    },
+    "timestamp": "2025-10-05T09:26:07.478959"
+  },
+  "Get Diet Plans": {
+    "success": true,
+    "details": "Retrieved 1 diet plans",
+    "response_data": 1,
+    "timestamp": "2025-10-05T09:26:08.521875"
+  },
+  "Get Diet Plan by ID": {
+    "success": true,
+    "details": "Retrieved diet plan: ba91b6ac-99ba-4e30-986c-88eee0824dea",
+    "response_data": "ba91b6ac-99ba-4e30-986c-88eee0824dea",
+    "timestamp": "2025-10-05T09:26:08.558614"
+  },
+  "Add Progress": {
+    "success": true,
+    "details": "Progress record added: bea23590-4ae2-4d5c-b731-bda3bb1e8ce3",
+    "response_data": "bea23590-4ae2-4d5c-b731-bda3bb1e8ce3",
+    "timestamp": "2025-10-05T09:26:09.620381"
+  },
+  "Get Progress": {
+    "success": true,
+    "details": "Retrieved 1 progress records",
+    "response_data": 1,
+    "timestamp": "2025-10-05T09:26:09.664169"
+  },
+  "Food Database": {
+    "success": true,
+    "details": "Retrieved 2 food items",
+    "response_data": 2,
+    "timestamp": "2025-10-05T09:26:10.703923"
+  },
+  "Food Database Filter": {
+    "success": true,
+    "details": "Retrieved 1 grain items",
+    "response_data": 1,
+    "timestamp": "2025-10-05T09:26:10.741352"
+  }
+}
